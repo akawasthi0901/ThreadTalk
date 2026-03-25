@@ -1,4 +1,4 @@
-# 🚀 ThreadTalk – Distributed Multithreaded Chat Server (C++)
+# ThreadTalk – Distributed Multithreaded Chat Server (C++)
 
 ThreadTalk is a high-performance, modular chat server built in **C++17/20**, designed to demonstrate real-world system programming concepts including **TCP/IP networking, multithreading, event-driven architecture, and design patterns**.
 
@@ -6,7 +6,7 @@ It supports concurrent client communication with a scalable architecture and thr
 
 ---
 
-## ✨ Features
+## Features
 
 * 🔌 **TCP/IP Socket Programming** – Reliable client-server communication
 * ⚡ **Multithreading & Thread Pool** – Concurrent handling of multiple clients
@@ -24,7 +24,7 @@ It supports concurrent client communication with a scalable architecture and thr
 
 ---
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 ThreadTalk follows a **modular and layered architecture**:
 
@@ -37,7 +37,7 @@ The server uses an **Observer-based EventBus** to broadcast messages across clie
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 ThreadTalk/
@@ -52,7 +52,7 @@ ThreadTalk/
 
 ---
 
-## ▶️ Build & Run
+## Build & Run
 
 ```bash
 git clone <your-repo-url>
@@ -65,7 +65,7 @@ make
 
 ---
 
-## 🧪 Testing
+## Testing
 
 Open multiple terminals and connect using:
 
@@ -80,7 +80,7 @@ You can:
 
 ---
 
-## 📌 Design Highlights
+## Design Highlights
 
 * **Thread Pool** ensures efficient CPU utilization
 * **Mutex + Condition Variables** enable safe concurrency
@@ -90,7 +90,7 @@ You can:
 
 ---
 
-## 🎯 Why This Project?
+## Why This Project?
 
 ThreadTalk demonstrates **production-grade C++ backend engineering skills**, including:
 
