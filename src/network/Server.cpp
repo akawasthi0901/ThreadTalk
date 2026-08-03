@@ -1,66 +1,69 @@
+#include "network/Server.hpp"
+#include "network/ClientSessionFactory.hpp"
+#include "network/Socket.hpp"
+#include "core/Logger.hpp"
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <iostream>
+#include <netinet/in.h>
 #include <cstring>
 
-void run_server() {
-    int server_fd;
-    struct sockaddr_in address;
+Server::Server(int port, int threads, std::unique_ptr<ISessionFactory> sessionFactory)
+    : port(port)
+    , pool(threads)
+    , sessionFactory(std::move(sessionFactory)) {}
+
+void Server::start() {
     int opt = 1;
+    struct sockaddr_in address;
     int addrlen = sizeof(address);
 
-    // Create socket
-    server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_fd == 0) {
+    int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+    if (serverSocket < 0) {
         perror("socket failed");
         exit(EXIT_FAILURE);
     }
 
-    std::cout << "Socket created\n";
+    Logger::log(LogLevel::INFO, "Socket created");
 
-    // Set socket options
-    if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt))) {
+    if (setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt))) {
         perror("setsockopt");
         exit(EXIT_FAILURE);
     }
 
-    // Bind to 127.0.0.1
     address.sin_family = AF_INET;
     address.sin_addr.s_addr = inet_addr("127.0.0.1");
-    address.sin_port = htons(8080);
+    address.sin_port = htons(port);
 
-    if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
+    if (bind(serverSocket, (struct sockaddr *)&address, sizeof(address)) < 0) {
         perror("bind failed");
         exit(EXIT_FAILURE);
     }
 
-    std::cout << "Bind successful\n";
+    Logger::log(LogLevel::INFO, "Bind successful");
 
-    // Listen
-    if (listen(server_fd, 3) < 0) {
+    if (listen(serverSocket, 10) < 0) {
         perror("listen");
         exit(EXIT_FAILURE);
     }
 
-    std::cout << "Listening on 127.0.0.1:8080\n";
+    Logger::log(LogLevel::INFO, "Listening on 127.0.0.1:" + std::to_string(port));
 
     while (true) {
-        std::cout << "Waiting for connection...\n";
+        Logger::log(LogLevel::INFO, "Waiting for connection...");
 
-        int new_socket = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen);
-        if (new_socket < 0) {
+        int clientSocket = accept(serverSocket, (struct sockaddr *)&address, (socklen_t*)&addrlen);
+        if (clientSocket < 0) {
             perror("accept");
             continue;
         }
 
-        std::cout << "ACCEPT WORKED!\n";
+        auto socket = std::make_shared<Socket>(clientSocket);
+        std::shared_ptr<ISession> session = std::move(sessionFactory->createSession(socket));
 
-        char buffer[1024] = {0};
-        read(new_socket, buffer, 1024);
-        std::cout << "Message: " << buffer << std::endl;
-
-        send(new_socket, buffer, strlen(buffer), 0);
-        close(new_socket);
+        pool.enqueue([session]() mutable {
+            session->start();
+        });
     }
 }
+

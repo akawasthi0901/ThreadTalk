@@ -1,10 +1,23 @@
 #pragma once
+#include "network/ISession.hpp"
+#include "network/ISocket.hpp"
+#include "network/IMessageDispatcher.hpp"
 #include "system/ClientRegistry.hpp"
-#include "system/EventBus.hpp"
+#include "system/CommandHandler.hpp"
+#include <memory>
 
-class ClientSession {
+class ClientSession : public ISession {
 public:
-    static void handle(int clientSocket,
-                       ClientRegistry& registry,
-                       EventBus& bus);
+    ClientSession(std::shared_ptr<ISocket> socket,
+                  ClientRegistry& registry,
+                  IMessageDispatcher& dispatcher,
+                  CommandHandler& commandHandler);
+
+    void start() override;
+
+private:
+    std::shared_ptr<ISocket> socket;
+    ClientRegistry& registry;
+    IMessageDispatcher& dispatcher;
+    CommandHandler& commandHandler;
 };

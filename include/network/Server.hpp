@@ -1,17 +1,15 @@
 #pragma once
 #include "concurrency/ThreadPool.hpp"
-#include "system/ClientRegistry.hpp"
-#include "system/EventBus.hpp"
+#include "network/ISessionFactory.hpp"
+#include <memory>
 
 class Server {
 private:
     int port;
-    int serverSocket;
     ThreadPool pool;
-    ClientRegistry registry;
-    EventBus bus;
+    std::unique_ptr<ISessionFactory> sessionFactory;
 
 public:
-    Server(int port, int threads);
+    Server(int port, int threads, std::unique_ptr<ISessionFactory> sessionFactory);
     void start();
 };
